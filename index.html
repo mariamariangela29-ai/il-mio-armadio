@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Il mio armadio</title>
+<link rel="apple-touch-icon" href="icona-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Armadio">
+<meta name="theme-color" content="#7b52c7">
 <meta name="claude:search" content="Guardaroba digitale con sezioni uomo e donna: aggiungi i vestiti con tipologia, colore, marca e dettagli, poi genera e salva outfit abbinati per colore ed eleganza.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -354,6 +359,8 @@ $('exp').onclick=async()=>{
     if(C&&C.isNativePlatform&&C.isNativePlatform()){
       const{Filesystem,Share}=C.Plugins,{uri}=await Filesystem.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});
       await Share.share({title:name,url:uri});
+    }else if(!window.claude&&navigator.canShare&&navigator.canShare({files:[new File([data],name,{type:'application/json'})]})){
+      await navigator.share({files:[new File([data],name,{type:'application/json'})]});
     }else{
       const d=window.claude?await claude.use('downloads'):null;
       if(d)await d.save({filename:name,data});
