@@ -1,0 +1,35 @@
+name: Crea APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm install
+      - name: Prepara il sito
+        run: |
+          mkdir www
+          cp index.html www/
+          cp node_modules/three/build/three.min.js www/
+          sed -i 's#https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js#three.min.js#' www/index.html
+      - run: npx cap add android
+      - name: Compila
+        run: |
+          mkdir -p ~/.android
+          cp firma/debug.keystore ~/.android/debug.keystore
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          cd android && ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../il-mio-armadio.apk
+      - name: Pubblica il download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ github.run_number }}" il-mio-armadio.apk --title "Il mio armadio ${{ github.run_number }}" --notes "App Android" --latest
